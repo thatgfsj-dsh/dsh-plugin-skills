@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Install the skills of one adapted dsh version into the DSH skills root.
+# Install skills from the exact, evidence-backed DSH guide snapshot.
 #
-# Layout: <repo>/<dsh-version>/<skill>/SKILL.md. The filesystem skill provider
-# discovers <root>/<name>/SKILL.md one level deep, so each skill directory is
-# copied as-is; pick the version that matches your installed dsh.
+# Layout: <repo>/<dsh-version>/<skill>/SKILL.md. The filesystem provider discovers
+# <root>/<name>/SKILL.md one level deep; this script selects one version snapshot.
+# No nearest-version or highest-version fallback is safe across DSH contract changes.
 #
-# Usage: bash scripts/install.sh [--version <x.y.z[-tag]>] [--dry-run]
+# Usage: bash scripts/install.sh [--version <exact-dsh-version>] [--dry-run]
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dsh_home="${DSH_HOME:-$HOME/.dsh}"
 target_root="$dsh_home/skills"
+resolver="$repo_root/scripts/resolve-version.mjs"
 
 version=""
 dry_run=""
@@ -22,46 +23,17 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# A version directory is any child directory that contains <skill>/SKILL.md.
-versions=()
-for dir in "$repo_root"/*/; do
-  [ -d "$dir" ] || continue
-  name="$(basename "$dir")"
-  for sub in "$dir"*/; do
-    [ -f "${sub}SKILL.md" ] && { versions+=("$name"); break; }
-  done
-done
-
-if [ "${#versions[@]}" -eq 0 ]; then
-  echo "no <version>/<skill>/SKILL.md bundles found under $repo_root" >&2
+if [ ! -f "$resolver" ]; then
+  echo "missing version resolver: $resolver" >&2
   exit 1
 fi
-
-if [ -z "$version" ]; then
-  # Prefer the version this machine actually runs; fall back to the highest one.
-  # `|| true` keeps `set -e` from killing the script when dsh is not installed.
-  detected="$(dsh --version 2>/dev/null | tr -d '[:space:]' | sed 's/^v//' || true)"
-  if [ -n "$detected" ] && [ -d "$repo_root/$detected" ]; then
-    version="$detected"
-    echo "using the installed runtime version: $version"
-  else
-    version="$(printf '%s\n' "${versions[@]}" | sort -V | tail -1)"
-    if [ -n "$detected" ]; then
-      echo "dsh $detected detected, but this repo has no $detected/ directory; using the highest directory: $version"
-    else
-      echo "dsh version not detected; using the highest directory: $version"
-    fi
-  fi
-fi
-selected="$repo_root/$version"
-if [ ! -d "$selected" ]; then
-  echo "unknown version: $version" >&2
-  echo "available: $(printf '%s ' "${versions[@]}")" >&2
-  exit 1
-fi
-
-if [ -f "$selected/STATUS.md" ] && ! grep -q '已实测' "$selected/STATUS.md"; then
-  echo "note: $version is a static analysis (not verified on a running runtime); see $version/STATUS.md" >&2
+resolver_args=(--repo-root "$repo_root")
+if [ -n "$version" ]; then resolver_args+=(--version "$version"); fi
+selected="$(node "$resolver" "${resolver_args[@]}" --print path)"
+version="$(node "$resolver" --repo-root "$repo_root" --version "$(basename "$selected")" --print version)"
+status="$(node "$resolver" --repo-root "$repo_root" --version "$version" --print status)"
+if [ "$status" = "static-analysis" ]; then
+  echo "note: $version is static analysis (not verified on a running runtime); see $version/STATUS.md" >&2
 fi
 
 case "$target_root" in

@@ -2,15 +2,15 @@
 
 ![Validate](https://img.shields.io/github/actions/workflow/status/Thatgfsj/dsh-plugin-skills/validate.yml?branch=master)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.1-blue)
+![DSH](https://img.shields.io/badge/DSH-version--indexed-blue)
 
 给 AI agent 用的 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）技能包：**怎么构建 DSH 插件**，以及**怎么写 DSH 技能**。
 
-> ⚠️ **时效性**：所有"已实测"结论基于 **`dsh --version = 0.2.2-rc.1`**（2026-11，npm `latest` / `next` 通道）。DSH 每个版本都会翻转一些行为，本仓库会跟着版本重验并在 [sources.md](0.2.2-rc.1/dsh-plugin-construction/references/sources.md) 里写明"这条适用于哪版"。**0.2.1 → 0.2.2 的破坏性变更**：补丁与 Include 的写入语义重写（`EntryTree.write()` 移除，运行期改动写回父 patch）、session projection 的帧与快照语义变化、`dsh.bundle` 新增 `platforms` / `listedByDefault`、客户端资源改走 `./assets/*`、文件工具策略默认关闭并新增 `apply_patch`。**0.2.0 → 0.2.1 的变更**（`engines.dsh` 强制且优先于 peer、子路径插件不再读 `package.json`、图标可用 `exports["./icon"]`、`dsh plugin --profile` 位置固定）记录在同目录 sources.md 的历史对照里。升级后第一件事是读 `docs/upgrade-guide/<版本>/`。
+> **版本与证据**：本仓库正在扩展到所有可核实的 DSH npm/tag 版本。完整版本来源、覆盖等级和安装映射见 [版本覆盖索引](docs/VERSION-COVERAGE.md) 及 [机器可读版本清单](docs/version-inventory.json)。索引中的 `inventory-only` 只表示版本存在，**不代表指南适配**；安装器对此类版本会明确拒绝。现有实测结论仍需看对应目录的 `STATUS.md`。
 
 ## 版本目录
 
-按**适配的 dsh 版本**分目录，互不影响；`scripts/install.sh` 优先使用与本机 `dsh --version` 同名的目录，探测不到时回退到最高版本目录。
+按 DSH **精确版本**分目录；版本全表与适配状态见[版本覆盖索引](docs/VERSION-COVERAGE.md)。安装器只使用索引中明确映射且已存在的快照，不再把相邻版本或最高版本当成兼容版本。
 
 | 目录 | 状态 | 说明 |
 |---|---|---|
@@ -50,20 +50,21 @@ DSH 的文件系统技能提供方按 `<root>/<name>/SKILL.md` **一层深**发�
 git clone https://github.com/Thatgfsj/dsh-plugin-skills.git
 cd dsh-plugin-skills
 
-bash scripts/install.sh --dry-run              # 看会装哪个版本、装什么
-bash scripts/install.sh                        # 默认装与本机 `dsh --version` 同名的目录
-bash scripts/install.sh --version 0.2.2-rc.1   # 显式指定版本
+bash scripts/install.sh --dry-run                         # 仅选择本机精确版本；未覆盖时明确失败
+bash scripts/install.sh --dry-run --version 0.2.2-rc.1 # 预览指定快照
+bash scripts/install.sh --version 0.2.2-rc.1            # 安装指定快照
 ```
 
-也可以把某个版本目录加进配置的 `customSkillDirs`（rank 300），或手工把该版本下的技能目录拷进 `~/.dsh/skills/`。装完新开一个会话即可在技能目录里看到它们。
+也可以把索引中明确适配的快照目录加进配置的 `customSkillDirs`（rank 300），或手工把该版本下的技能目录拷进 `~/.dsh/skills/`。只有 `inventory-only` 的版本还没有可安全安装的指南快照；请勿手工复制别版内容代替。装完新开一个会话即可在技能目录里看到它们。
 
 ## CI 策略
 
 **不在每次 PR / push 时构建和跑检查。** 这个仓库交付的是数据（Markdown 技能），不是要编译的代码；评审时本地跑两条命令即可：
 
 ```sh
-node scripts/validate-skills.mjs      # 技能格式与相对链接
-node scripts/dsh-map.mjs --check      # 内部结构生成表是否过期
+node scripts/validate-version-inventory.mjs # 版本来源、覆盖映射与快照完整性
+node scripts/validate-skills.mjs            # 技能格式与相对链接
+node scripts/dsh-map.mjs --check            # 对当前安装的 DSH 检查生成表漂移
 ```
 
 CI 只在**发布时**跑：打 `v*` tag、发布 release，或手动 `workflow_dispatch`。注意 drift 检查（`dsh-map.mjs --check`）需要本机安装 dsh，GitHub runner 上会被跳过，只跑技能格式与链接校验；发布前请在本地跑一遍。
@@ -95,6 +96,7 @@ node scripts/validate-skills.mjs
 改完自检：
 
 ```sh
+node scripts/validate-version-inventory.mjs
 node scripts/validate-skills.mjs
 node scripts/dsh-map.mjs --check
 ```
