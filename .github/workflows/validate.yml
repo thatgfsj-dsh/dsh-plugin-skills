@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Validate DSH version inventory and guide mappings
+        run: node scripts/validate-version-inventory.mjs
+
       - name: Validate skill frontmatter and links
         run: node scripts/validate-skills.mjs
 
