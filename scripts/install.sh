@@ -29,11 +29,11 @@ if [ ! -f "$resolver" ]; then
 fi
 resolver_args=(--repo-root "$repo_root")
 if [ -n "$version" ]; then resolver_args+=(--version "$version"); fi
-selected="$(node "$resolver" "${resolver_args[@]}" --print path)"
-version="$(node "$resolver" --repo-root "$repo_root" --version "$(basename "$selected")" --print version)"
+version="$(node "$resolver" "${resolver_args[@]}" --print version)"
+selected="$(node "$resolver" --repo-root "$repo_root" --version "$version" --print path)"
 status="$(node "$resolver" --repo-root "$repo_root" --version "$version" --print status)"
 if [ "$status" = "static-analysis" ]; then
-  echo "note: $version is static analysis (not verified on a running runtime); see $version/STATUS.md" >&2
+  echo "note: $version is static analysis (not verified on a running runtime); see $(basename "$selected")/STATUS.md" >&2
 fi
 
 case "$target_root" in
