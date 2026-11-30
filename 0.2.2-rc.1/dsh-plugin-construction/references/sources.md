@@ -15,6 +15,10 @@
 
 > **历史采样说明**：0.2.1-rc.2 那一轮是 2026-10 采样、走 npm `next` 通道，当时 `latest` 仍是 `0.2.0-rc.2`、`alpha` 是 `0.2.1-alpha.5`。下表的「0.2.1-rc.2」列、以及下面的「本机实测清单」都是那一轮的历史记录，不代表当前版本。
 
+## 版本适用范围
+
+本技能正文是 0.2.2-rc.1 的运行时实测快照；不能直接套用于更早发行版。后续契约断点记录在本文件、`plugin-package.md` 与 `client-plugin.md`。复制技能到其他项目后，仓库级版本索引链接不随之提供；应按目标项目中的 DSH 版本和官方对应 tag 重新核对。
+
 ## 一手材料（优先级从高到低）
 
 1. **本机安装产物**（最权威）：`@deepseek-ai/dsh-package-manifest/lib/types/types.d.ts`、`dsh-app-boot/lib/index.js`（兼容门、展示元数据、层序）、`dsh-client-modules`、`dsh-skill` / `dsh-skill-filesystem` / `dsh-tool-skill`、`dsh-web-app/presets/cordis.patch.yml`。

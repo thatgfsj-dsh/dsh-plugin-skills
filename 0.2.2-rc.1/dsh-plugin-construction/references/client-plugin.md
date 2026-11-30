@@ -57,6 +57,10 @@ window.__ModuleLoader__.load({
 })
 ```
 
+## 适用范围与新版模块构建器
+
+本节描述基础 `dsh.client` / `window.__ModuleLoader__` slot 插件，不等同于客户端模块编译器 API。0.2.3-alpha.1 起，若使用 package-local chunks、`require.async`/`require.asset`、deferred stylesheets 或 `ctx.config` 同步，需对照对应版本的 `@deepseek-ai/dsh-client-modules` 与 `@deepseek-ai/dsh-package-manifest`。`ClientIsolation` 的 script/style/scriptandstyle 运行模式到 0.2.3-alpha.3 才出现，且上游标注为不稳定测试模式；不要把它当成稳定的一般插件接口。普通 React slot 插件不需要这些底层编译器协议。
+
 ## 加载协议（已对源码核实）
 
 - 执行 bundle 脚本**只注册 factory**；模块体副作用（含 CSS 注入）在物化时（`factory(require)`）才跑。factory 保持无副作用。

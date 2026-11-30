@@ -6,6 +6,8 @@ whenToUse: 用户要求把资料整理成 skill、新增或修改 SKILL.md、排
 
 # 编写 DSH 技能（SKILL.md）
 
+本目录的 frontmatter/目录规则基线为 0.2.2-rc.1；0.2.3-alpha.1 之后新增的 SkillError 错误分类与 catalog 工具变化不改变 `SKILL.md` frontmatter 字段或一层深发现形态。复制技能到其他项目后，仓库的版本索引不会一并提供；请按目标 DSH 版本核对官方 tag 与对应 skill-filesystem/tool-skill 实现。
+
 事实来源：本机 **0.2.2-rc.1** 的安装产物与 `dsh-v0.2.2-rc.1` tag 源码。`dsh-skill` 注册表与 frontmatter 校验在 0.2.1 → 0.2.2 之间未变（源码逐字节相同）；变的是**发现与目录**两面：`skill-filesystem` 的单根失败处理、`tool-skill` 的 catalog incomplete 语义（见下两节）。
 
 ## 技能放哪里（发现是**一层深**，不递归）
