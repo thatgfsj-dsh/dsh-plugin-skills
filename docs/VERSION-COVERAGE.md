@@ -16,10 +16,10 @@
 ## 验证等级
 
 - `runtime-verified`：在对应 DSH 运行时验证过关键行为。
-- `static-analysis`：对照对应官方 tag 源码/文档分析，不能当作运行时实测。
-- `inventory-only`：只确认版本出处，尚未形成可安装指南快照。安装器会明确拒绝，避免把相邻版本当成兼容版本。
+- `static-analysis`：对照对应官方 tag 源码、npm 编译产物或文档分析，不能当作运行时实测。
+- `inventory-only`：只确认版本出处，尚未形成可安全安装的指南快照。安装器会明确拒绝，避免把相邻版本当成兼容版本。
 
-现阶段已有 5 个指南快照；其余版本的正文适配按行为变化拆分后续 PR，避免机械复制造成版本漂移。
+当前有 10 个版本映射到 5 个已存在的指南快照；早期发行包和版本断点见[早期版本契约审查](early-version-contracts.md)。其余版本继续按行为变化拆分适配，避免机械复制造成版本漂移。
 
 ## 安装规则
 
@@ -71,15 +71,15 @@ bash scripts/install.sh --version <精确版本>
 | `0.2.1-alpha.1` | npm+tag+release | inventory-only | — |
 | `0.2.1-alpha.2` | npm+tag+release | inventory-only | — |
 | `0.2.1-alpha.3` | npm+tag+release | inventory-only | — |
-| `0.2.1-alpha.4` | npm+tag+release | inventory-only | — |
-| `0.2.1-alpha.5` | npm+tag+release | inventory-only | — |
-| `0.2.1-rc.1` | npm+tag+release | inventory-only | — |
+| `0.2.1-alpha.4` | npm+tag+release | static-analysis | `0.2.1-rc.2` |
+| `0.2.1-alpha.5` | npm+tag+release | static-analysis | `0.2.1-rc.2` |
+| `0.2.1-rc.1` | npm+tag+release | static-analysis | `0.2.1-rc.2` |
 | `0.2.1-rc.2` | npm+tag+release | runtime-verified | `0.2.1-rc.2` |
 | `0.2.1-rc.3` | npm+tag+release | static-analysis | `0.2.1-rc.3` |
 | `0.2.1-rc.4` | npm+tag+release | static-analysis | `0.2.1-rc.4` |
 | `0.2.1-rc.5` | npm+tag+release | static-analysis | `0.2.1-rc.5` |
-| `0.2.2-alpha.2` | npm+tag+release | inventory-only | — |
-| `0.2.2-alpha.3` | npm+tag+release | inventory-only | — |
+| `0.2.2-alpha.2` | npm+tag+release | static-analysis | `0.2.2-rc.1` |
+| `0.2.2-alpha.3` | npm+tag+release | static-analysis | `0.2.2-rc.1` |
 | `0.2.2-rc.1` | npm+tag+release | runtime-verified | `0.2.2-rc.1` |
 | `0.2.2-rc.2` | npm+tag+release | inventory-only | — |
 | `0.2.2-rc.3` | npm+tag+release | inventory-only | — |

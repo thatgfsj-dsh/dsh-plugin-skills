@@ -6,7 +6,7 @@ whenToUse: 用户要求开发、打包、安装、调试 DSH 插件/bundle/UI �
 
 # DSH 插件构建
 
-**先确认版本，再动手。** 本目录对应 `dsh 0.2.2-rc.1`，结论已在**本机运行时实测**。相对 0.2.1 是跨 minor 升级：`dsh.bundle` 新增 `platforms`/`listedByDefault`，补丁与 Include 的写入语义变了（`EntryTree.write()` 移除），session projection 的帧与快照语义也变了；清单兼容门、展示元数据、技能注册未变。详见 `../STATUS.md`。
+**先确认版本，再动手。** 本目录对应 `dsh 0.2.2-rc.1`，结论已在**本机运行时实测**。本指南版本范围见 [版本覆盖索引](references/sources.md#版本适用范围)。针对后续版本的变化，请先读 `references/plugin-package.md` 与 `references/client-plugin.md` 中的适用范围说明。相对 0.2.1 是跨 minor 升级：`dsh.bundle` 新增 `platforms`/`listedByDefault`，补丁与 Include 的写入语义变了（`EntryTree.write()` 移除），session projection 的帧与快照语义也变了；清单兼容门、展示元数据、技能注册未变。详见 `../STATUS.md`。
 
 ## 心智模型（四层，别搞混）
 

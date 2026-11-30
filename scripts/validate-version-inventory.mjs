@@ -24,6 +24,7 @@ for (const item of versions) {
   if (!allowedStatus.has(item.guideStatus)) failures.push(item.version + ': invalid guideStatus')
   if (item.release && !item.tag) failures.push(item.version + ': release cannot exist without tag')
   if (item.snapshot !== null && typeof item.snapshot !== 'string') failures.push(item.version + ': snapshot must be null or a path')
+  if (item.snapshot !== null && !readdirSync(repoRoot, { withFileTypes: true }).some(entry => entry.isDirectory() && entry.name === item.snapshot)) failures.push(item.version + ': snapshot must name an exact version directory')
   if (item.npm !== normalizedNpm.has(item.version)) failures.push(item.version + ': npm membership differs from recorded source versions')
   if (item.tag !== normalizedTags.has(item.version)) failures.push(item.version + ': tag membership differs from recorded source versions')
   if (item.release !== normalizedReleases.has(item.version)) failures.push(item.version + ': release membership differs from recorded source versions')

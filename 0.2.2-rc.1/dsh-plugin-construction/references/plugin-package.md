@@ -19,8 +19,8 @@
 dsh?: {
   manifestVersion?: 1
   bundle?:  {
-    patch: string | string[]     // 配置层：一个 patch 文件，或按序应用的列表
-    platforms?: string[]         // 0.2.2+：支持的宿主平台；缺省不限
+    patch: string | string[]     // 0.1.7-alpha.1 起支持：单文件或按序应用的文件列表
+    platforms?: string[]         // 0.2.2-alpha.2+：支持的宿主平台；0.2.2-rc.2+ 支持 wsl；缺省不限
     listedByDefault?: boolean    // 0.2.2+：未启用时是否在 GUI 列表展示；缺省 true
   }
   profile?: { bundles?: string[] }          // profile：有序的组合包名列表
@@ -33,10 +33,17 @@ dsh?: {
 }
 ```
 
-- **0.2.2 新增的清单字段**：顶层 `optionalDependencies`（安装或平台检查可跳过的依赖）、`dsh.bundle.platforms`（限定宿主平台，缺省不限）、`dsh.bundle.listedByDefault`（profile 未启用时是否在 GUI 列表展示，缺省 true）。
+- **版本断点**：`dsh.bundle.patch` 的数组形态最早见于 0.1.7-alpha.1；`dsh.bundle.platforms` 与 `listedByDefault` 首见于 0.2.2-alpha.2；`platforms: ["wsl"]` 仅从 0.2.2-rc.2 起作为 Linux Host 准入值支持。`optionalDependencies` 同属 0.2.2 的清单演进。
+- **不支持的平台**：带 `platforms` 约束的 bundle 在 Host 平台不匹配时会保留用户选择、跳过配置层，并在组合结果的 `skippedBundles` 列出原因；`wsl` 是 0.2.2-rc.2 起的特殊准入值。
 - **bundle**：附带配置层的包。用户装它 = 得到一个 patch 层。装完 `dsh.profile.bundles` 会**自动对齐**：解析到声明了 `dsh.bundle.patch` 的依赖就入栈，没有声明的依赖保持普通依赖并打一条一次性警告（实测原文：`declares no dsh.bundle — installed as a plain dependency, not a profile layer`），移除依赖则离栈。所以 `update` 后新增的声明也会自动生效。
 - **profile**：`~/.dsh/profiles/<name>/package.json` 里的 `dsh.profile.bundles`，回答"这套组合由哪些 bundle 按什么顺序组成"。**profile 清单从不需要手写** —— `dsh plugin` 会创建并维护。
 - **client**：只在包同时要被浏览器加载时需要，见 `references/client-plugin.md`。
+
+## 后续版本的组合附加行为
+
+从 0.2.2-alpha.2 起，平台约束不匹配时会保留组合包选择、跳过该配置层，并在 `skippedBundles` 报告。0.2.2-rc.2 起，管理器能识别指向 Git pinned commit 的 `path:` 子目录来源；该规则只适用于文档确认的完整 commit + 单一子目录形式，不应外推到任意 Git 参数。0.2.3-alpha.3 起，若多个 bundle 插入同名 package row，仅当对应 package 由各 bundle 的 dependencies/optionalDependencies 声明时才参与绑定；第一个满足条件的 bundle 决定包解析来源。解析范围不同且实际落到不同目录时才发 conflict warning，不应把所有同名行都视为冲突。
+
+仅编写 WebServer 路由插件时另注意：0.2.3-alpha.1 为 route/resource/upgrade/fallback 加入 auth 策略及 Peer 注入，并增加 `webserver/authorize`、`webserver/request`、`webserver/upgrade`、`webserver/entry-url` 事件；普通 Host 服务插件不受此专项 API 变化直接影响。
 
 ## 层序（后应用者按行胜出）
 
